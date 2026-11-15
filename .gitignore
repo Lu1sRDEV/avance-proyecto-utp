@@ -1,9 +1,11 @@
 # Ignorar dependencias del Backend
 Backend/node_modules/
 
-# Ignorar dependencias del Frontend
+# Ignorar dependencias y compilados del Frontend
 Frontend/frontend-matriculas/node_modules/
 Frontend/frontend-matriculas/.angular/
+Frontend/frontend-matriculas/dist/
+Frontend/frontend-matriculas/out-tsc/
 
 # Archivos del sistema y del editor
 .vscode/

@@ -1,0 +1,150 @@
+name: CI/CD Pipeline - Sistema de Matrículas UTP
+
+# 1. EVENTO DISPARADOR (Triggers)
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch: # Permite ejecución manual desde la pestaña Actions de GitHub
+
+# Variables globales del flujo de trabajo
+env:
+  NODE_VERSION: '22.x'
+  FRONTEND_DIR: './Frontend/frontend-matriculas'
+  BACKEND_DIR: './Backend'
+
+jobs:
+  # =========================================================================
+  # JOB 1: Integración Continua del Backend y Base de Datos (CI - Backend)
+  # =========================================================================
+  ci-backend:
+    name: Validar Backend (Node.js + Express + MySQL)
+    runs-on: ubuntu-latest
+
+    # Contenedor de servicio MySQL para validar el esquema SQL en integración
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: Alumno26#
+          MYSQL_DATABASE: controlescolarbd
+        ports:
+          - 3305:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u root -pAlumno26#"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: 1. Descargar código fuente (Checkout)
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar entorno Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: ${{ env.BACKEND_DIR }}/package-lock.json
+
+      - name: 3. Instalar dependencias del Backend
+        working-directory: ${{ env.BACKEND_DIR }}
+        run: npm ci
+
+      - name: 4. Verificar sintaxis del servidor Express (app.js)
+        working-directory: ${{ env.BACKEND_DIR }}
+        run: node --check app.js
+
+      - name: 5. Validar script SQL de Base de Datos
+        run: |
+          mysql -h 127.0.0.1 -P 3305 -u root -p"Alumno26#" < ./database/schema.sql
+
+  # =========================================================================
+  # JOB 2: Integración Continua del Frontend (CI - Frontend Angular)
+  # =========================================================================
+  ci-frontend:
+    name: Compilar y Probar Frontend (Angular 22 + Vitest)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Descargar código fuente (Checkout)
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar entorno Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: ${{ env.FRONTEND_DIR }}/package-lock.json
+
+      - name: 3. Instalar dependencias del Frontend
+        working-directory: ${{ env.FRONTEND_DIR }}
+        run: npm ci
+
+      - name: 4. Ejecutar pruebas unitarias (Vitest)
+        working-directory: ${{ env.FRONTEND_DIR }}
+        run: npx ng test --watch=false
+
+      - name: 5. Compilar aplicación Angular para Producción
+        working-directory: ${{ env.FRONTEND_DIR }}
+        run: npm run build
+
+      - name: 6. Publicar artefacto de compilación (dist)
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-matriculas-dist
+          path: ${{ env.FRONTEND_DIR }}/dist/frontend-matriculas
+          retention-days: 7
+
+  # =========================================================================
+  # JOB 3: Despliegue en Ambiente de Pruebas / QA (Staging)
+  # =========================================================================
+  deploy-staging:
+    name: Despliegue a Ambiente QA (Staging)
+    runs-on: ubuntu-latest
+    needs: [ci-backend, ci-frontend]
+    if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
+    environment:
+      name: staging
+      url: https://qa-matriculas.utp.edu.pe
+
+    steps:
+      - name: 1. Descargar artefacto compilado del Frontend
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-matriculas-dist
+          path: ./dist
+
+      - name: 2. Desplegar versión en servidor de Staging (QA)
+        run: |
+          echo "Desplegando compilación en el ambiente de pruebas (Staging)..."
+          ls -la ./dist
+
+  # =========================================================================
+  # JOB 4: Despliegue en Ambiente de Producción (Production)
+  # =========================================================================
+  deploy-production:
+    name: Despliegue a Ambiente de Producción
+    runs-on: ubuntu-latest
+    needs: [ci-backend, ci-frontend]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment:
+      name: production
+      url: https://matriculas.utp.edu.pe
+
+    steps:
+      - name: 1. Descargar artefacto compilado del Frontend
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-matriculas-dist
+          path: ./dist
+
+      - name: 2. Desplegar versión en servidor de Producción
+        run: |
+          echo "Desplegando versión estable en el ambiente de Producción..."
+          ls -la ./dist
