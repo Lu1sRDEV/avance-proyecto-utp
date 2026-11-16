@@ -1,4 +1,4 @@
-<<nav class="navbar navbar-expand-md navbar-dark bg-dark align-items-start vh-md-100 flex-md-column p-4" style="width: 100%; max-width: 250px;">
+<nav class="navbar navbar-expand-md navbar-dark bg-dark align-items-start vh-md-100 flex-md-column p-4" style="width: 100%; max-width: 250px;">
   <div class="container-fluid flex-md-column align-items-stretch p-0">
     
     <!-- NUEVA SECCIÓN: Perfil de Usuario (Se oculta en móviles si el menú está colapsado) -->
@@ -34,13 +34,13 @@
         <!-- Opción 1: Lista de Alumnos -->
         <li class="nav-item">
           <a class="nav-link text-white py-2 px-3" routerLink="/personas" [routerLinkActiveOptions]="{exact: true}" routerLinkActive="active bg-primary rounded">
-            Historial de Matriculas
+            <i class="fa-solid fa-users me-2"></i> Historial de Matrículas
           </a>
         </li>
         <!-- Opción 2: Formulario de Registro -->
         <li class="nav-item">
           <a class="nav-link text-white py-2 px-3" routerLink="/insertar" routerLinkActive="active bg-primary rounded">
-            Generar Matricula
+            <i class="fa-solid fa-user-plus me-2"></i> Generar Matrícula
           </a>
         </li>
       </ul>
