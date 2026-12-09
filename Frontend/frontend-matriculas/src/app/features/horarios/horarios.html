@@ -1,0 +1,442 @@
+
+<div class="space-y-6">
+
+  <!-- ENCABEZADO -->
+  <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800">
+        Gestión de horarios
+      </h1>
+
+      <p class="mt-1 text-sm text-slate-500">
+        Administra los horarios de las secciones académicas.
+      </p>
+    </div>
+
+    @if (esAdministrador) {
+      <button
+        type="button"
+        (click)="abrirModal()"
+        class="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">
+
+        <svg lucidePlus [size]="18"></svg>
+        Registrar horario
+      </button>
+    }
+
+  </div>
+
+
+  <!-- MENSAJE -->
+  @if (mensaje && !modalAbierto) {
+    <div
+      class="rounded-lg border px-4 py-3 text-sm"
+      [ngClass]="tipoMensaje === 'success'
+        ? 'border-green-200 bg-green-50 text-green-700'
+        : 'border-red-200 bg-red-50 text-red-700'">
+
+      {{ mensaje }}
+
+    </div>
+  }
+
+
+  <!-- FILTROS -->
+  <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+
+    <div class="mb-4 flex items-center gap-2">
+      <svg lucideCalendarDays [size]="19" class="text-slate-500"></svg>
+
+      <h2 class="text-sm font-bold text-slate-700">
+        Filtros de búsqueda
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-slate-600">
+          ID de sección
+        </label>
+
+        <input
+          type="number"
+          min="1"
+          [(ngModel)]="filtroSeccion"
+          (keyup.enter)="cargarHorarios()"
+          placeholder="Ingrese el ID de sección"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-slate-600">
+          Día de la semana
+        </label>
+
+        <select
+          [(ngModel)]="filtroDia"
+          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+
+          <option value="">Todos los días</option>
+
+          @for (dia of diasSemana; track dia.valor) {
+            <option [value]="dia.valor">
+              {{ dia.nombre }}
+            </option>
+          }
+
+        </select>
+      </div>
+
+      <div class="flex items-end gap-2">
+
+        <button
+          type="button"
+          (click)="cargarHorarios()"
+          class="flex-1 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">
+          Buscar
+        </button>
+
+        <button
+          type="button"
+          (click)="limpiarFiltros()"
+          class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50">
+          Limpiar
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- TABLA DE HORARIOS -->
+  <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+
+    <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+
+      <div>
+        <h2 class="font-bold text-slate-800">
+          Horarios registrados
+        </h2>
+
+        <p class="mt-1 text-xs text-slate-500">
+          Total: {{ horarios.length }} horarios
+        </p>
+      </div>
+
+      <svg lucideClock3 [size]="22" class="text-slate-400"></svg>
+
+    </div>
+
+    @if (cargando) {
+
+      <div class="flex flex-col items-center justify-center gap-3 py-14">
+        <div class="h-8 w-8 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"></div>
+
+        <p class="text-sm text-slate-500">
+          Cargando horarios...
+        </p>
+      </div>
+
+    } @else {
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-left text-sm">
+
+          <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+            <tr>
+              <th class="px-5 py-4 font-semibold">Sección</th>
+              <th class="px-5 py-4 font-semibold">Curso</th>
+              <th class="px-5 py-4 font-semibold">Período</th>
+              <th class="px-5 py-4 font-semibold">Día</th>
+              <th class="px-5 py-4 font-semibold">Hora de inicio</th>
+              <th class="px-5 py-4 font-semibold">Hora de fin</th>
+              <th class="px-5 py-4 font-semibold">Aula</th>
+              <th class="px-5 py-4 font-semibold">Docente</th>
+
+              @if (esAdministrador) {
+                <th class="px-5 py-4 text-center font-semibold">Acciones</th>
+              }
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-slate-100">
+
+            @for (horario of horarios; track horario.id) {
+
+              <tr class="transition hover:bg-slate-50">
+
+                <td class="whitespace-nowrap px-5 py-4 font-semibold text-slate-800">
+                  {{ horario.seccion || horario.seccion_id }}
+                </td>
+
+                <td class="px-5 py-4 text-slate-600">
+                  <div class="font-medium text-slate-700">
+                    {{ horario.curso || 'Sin información' }}
+                  </div>
+
+                  @if (horario.curso_codigo) {
+                    <span class="text-xs text-slate-400">
+                      {{ horario.curso_codigo }}
+                    </span>
+                  }
+                </td>
+
+                <td class="px-5 py-4 text-slate-600">
+                  {{ horario.periodo || '—' }}
+                </td>
+
+                <td class="whitespace-nowrap px-5 py-4">
+                  <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                    {{ horario.dia || obtenerNombreDia(horario.dia_semana) }}
+                  </span>
+                </td>
+
+                <td class="whitespace-nowrap px-5 py-4 text-slate-600">
+                  {{ horario.hora_inicio.substring(0, 5) }}
+                </td>
+
+                <td class="whitespace-nowrap px-5 py-4 text-slate-600">
+                  {{ horario.hora_fin.substring(0, 5) }}
+                </td>
+
+                <td class="px-5 py-4 text-slate-600">
+                  {{ horario.aula || 'Sin asignar' }}
+                </td>
+
+                <td class="px-5 py-4 text-slate-600">
+                  {{ horario.docente || 'Sin asignar' }}
+                </td>
+
+                @if (esAdministrador) {
+                  <td class="px-5 py-4">
+
+                    <div class="flex items-center justify-center gap-2">
+
+                      <button
+                        type="button"
+                        (click)="editarHorario(horario)"
+                        title="Editar horario"
+                        class="rounded-lg p-2 text-blue-600 transition hover:bg-blue-50">
+
+                        <svg lucidePencil [size]="17"></svg>
+                      </button>
+
+                      <button
+                        type="button"
+                        (click)="eliminarHorario(horario)"
+                        title="Eliminar horario"
+                        class="rounded-lg p-2 text-red-600 transition hover:bg-red-50">
+
+                        <svg lucideTrash2 [size]="17"></svg>
+                      </button>
+
+                    </div>
+
+                  </td>
+                }
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+                <td
+                  [attr.colspan]="esAdministrador ? 9 : 8"
+                  class="px-5 py-12 text-center">
+
+                  <div class="flex flex-col items-center gap-2">
+
+                    <svg lucideCalendarDays [size]="35" class="text-slate-300"></svg>
+
+                    <p class="font-medium text-slate-600">
+                      No hay horarios registrados.
+                    </p>
+
+                    <p class="text-xs text-slate-400">
+                      Los horarios aparecerán aquí cuando sean registrados.
+                    </p>
+
+                  </div>
+
+                </td>
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+  </section>
+
+</div>
+
+
+<!-- MODAL REGISTRAR / EDITAR -->
+@if (modalAbierto) {
+
+  <div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+
+    <div class="my-auto w-full max-w-2xl overflow-hidden rounded-xl bg-white shadow-xl">
+
+      <!-- CABECERA -->
+      <div class="flex items-start justify-between border-b border-slate-200 px-5 py-5">
+
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">
+            {{ modoEdicion ? 'Editar horario' : 'Registrar horario' }}
+          </h2>
+
+          <p class="mt-1 text-sm text-slate-500">
+            Completa los datos del horario académico.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          class="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+
+          <svg lucideX [size]="20"></svg>
+        </button>
+
+      </div>
+
+
+      <!-- FORMULARIO -->
+      <form
+        (ngSubmit)="guardarHorario()"
+        class="space-y-5 p-5">
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+          <!-- SECCIÓN -->
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-slate-600">
+              ID de la sección *
+            </label>
+
+            <input
+              type="number"
+              name="seccion_id"
+              [(ngModel)]="formulario.seccion_id"
+              min="1"
+              required
+              placeholder="Ej. 1"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+          </div>
+
+
+          <!-- DÍA -->
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-slate-600">
+              Día de la semana *
+            </label>
+
+            <select
+              name="dia_semana"
+              [(ngModel)]="formulario.dia_semana"
+              required
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+
+              @for (dia of diasSemana; track dia.valor) {
+                <option [ngValue]="dia.valor">
+                  {{ dia.nombre }}
+                </option>
+              }
+
+            </select>
+          </div>
+
+
+          <!-- HORA INICIO -->
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-slate-600">
+              Hora de inicio *
+            </label>
+
+            <input
+              type="time"
+              name="hora_inicio"
+              [(ngModel)]="formulario.hora_inicio"
+              required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+          </div>
+
+
+          <!-- HORA FIN -->
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-slate-600">
+              Hora de fin *
+            </label>
+
+            <input
+              type="time"
+              name="hora_fin"
+              [(ngModel)]="formulario.hora_fin"
+              required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+          </div>
+
+        </div>
+
+
+        <!-- MENSAJE DE VALIDACIÓN -->
+        @if (mensaje) {
+          <div
+            class="rounded-lg border px-4 py-3 text-sm"
+            [ngClass]="tipoMensaje === 'success'
+              ? 'border-green-200 bg-green-50 text-green-700'
+              : 'border-red-200 bg-red-50 text-red-700'">
+
+            {{ mensaje }}
+
+          </div>
+        }
+
+
+        <p class="text-xs leading-relaxed text-slate-500">
+          El servidor comprobará que la sección exista, esté abierta y que no existan cruces de horario con otra sección, aula o docente.
+        </p>
+
+
+        <!-- BOTONES -->
+        <div class="flex justify-end gap-3 border-t border-slate-100 pt-4">
+
+          <button
+            type="button"
+            (click)="cerrarModal()"
+            [disabled]="guardando"
+            class="rounded-lg bg-slate-100 px-5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-200 disabled:opacity-50">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="guardando"
+            class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
+
+            {{ guardando
+              ? 'Guardando...'
+              : (modoEdicion ? 'Guardar cambios' : 'Registrar horario') }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+}

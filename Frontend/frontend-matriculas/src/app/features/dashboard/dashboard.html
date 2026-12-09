@@ -1,0 +1,359 @@
+
+<div class="mx-auto w-full max-w-[1440px] space-y-7">
+
+  <!-- ENCABEZADO -->
+  <section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800">
+        Panel principal
+      </h1>
+
+      <p class="mt-1 text-sm text-slate-500">
+        Bienvenido, {{ usuario?.nombres }}. Aquí tienes el resumen académico del instituto.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="cargarResumen()"
+      [disabled]="cargando()"
+      class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
+
+      <svg lucideRefreshCw [size]="16"></svg>
+      Actualizar información
+
+    </button>
+
+  </section>
+
+
+  <!-- ERROR -->
+  @if (mensajeError()) {
+    <section class="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
+
+      <svg lucideCircleAlert [size]="20"></svg>
+
+      <div class="flex-1">
+        <p class="text-sm font-semibold">
+          No se pudo cargar el Dashboard
+        </p>
+
+        <p class="mt-1 text-sm">
+          {{ mensajeError() }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        (click)="cargarResumen()"
+        class="text-sm font-semibold underline">
+        Reintentar
+      </button>
+
+    </section>
+  }
+
+
+  <!-- CARGANDO -->
+  @if (cargando()) {
+
+    <section class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+
+      @for (item of [1, 2, 3, 4, 5, 6, 7]; track item) {
+        <div class="animate-pulse rounded-xl border border-slate-200 bg-white p-5">
+          <div class="h-4 w-28 rounded bg-slate-200"></div>
+          <div class="mt-5 h-8 w-20 rounded bg-slate-200"></div>
+          <div class="mt-3 h-3 w-36 rounded bg-slate-100"></div>
+        </div>
+      }
+
+    </section>
+
+  } @else if (resumen(); as datos) {
+
+    <!-- INDICADORES -->
+    <section>
+
+      <div class="mb-4">
+        <h2 class="text-lg font-bold text-slate-800">
+          Resumen académico
+        </h2>
+
+        <p class="mt-1 text-sm text-slate-500">
+          Totales obtenidos directamente de la base de datos.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+
+        <!-- ESTUDIANTES -->
+        <article class="dashboard-card">
+          <div class="flex items-center justify-between">
+            <p class="dashboard-label">Estudiantes</p>
+            <div class="dashboard-icon bg-blue-50 text-blue-600">
+              <svg lucideUsers [size]="23"></svg>
+            </div>
+          </div>
+
+          <p class="dashboard-value">
+            {{ datos.total_estudiantes }}
+          </p>
+
+          <p class="dashboard-description">
+            Estudiantes registrados
+          </p>
+        </article>
+
+        <!-- DOCENTES -->
+        <article class="dashboard-card">
+          <div class="flex items-center justify-between">
+            <p class="dashboard-label">Docentes</p>
+            <div class="dashboard-icon bg-violet-50 text-violet-600">
+              <svg lucideGraduationCap [size]="23"></svg>
+            </div>
+          </div>
+
+          <p class="dashboard-value">
+            {{ datos.total_docentes }}
+          </p>
+
+          <p class="dashboard-description">
+            Docentes registrados
+          </p>
+        </article>
+
+        <!-- CARRERAS -->
+        <article class="dashboard-card">
+          <div class="flex items-center justify-between">
+            <p class="dashboard-label">Carreras activas</p>
+            <div class="dashboard-icon bg-emerald-50 text-emerald-600">
+              <svg lucideSchool [size]="23"></svg>
+            </div>
+          </div>
+
+          <p class="dashboard-value">
+            {{ datos.carreras_activas }}
+          </p>
+
+          <p class="dashboard-description">
+            Programas académicos activos
+          </p>
+        </article>
+
+        <!-- CURSOS -->
+        <article class="dashboard-card">
+          <div class="flex items-center justify-between">
+            <p class="dashboard-label">Cursos activos</p>
+            <div class="dashboard-icon bg-amber-50 text-amber-600">
+              <svg lucideBookOpen [size]="23"></svg>
+            </div>
+          </div>
+
+          <p class="dashboard-value">
+            {{ datos.cursos_activos }}
+          </p>
+
+          <p class="dashboard-description">
+            Cursos disponibles
+          </p>
+        </article>
+
+        <!-- MATRÍCULAS -->
+        <article class="dashboard-card">
+          <div class="flex items-center justify-between">
+            <p class="dashboard-label">Matrículas activas</p>
+            <div class="dashboard-icon bg-cyan-50 text-cyan-600">
+              <svg lucideClipboardCheck [size]="23"></svg>
+            </div>
+          </div>
+
+          <p class="dashboard-value">
+            {{ datos.matriculas_activas }}
+          </p>
+
+          <p class="dashboard-description">
+            Matrículas registradas como activas
+          </p>
+        </article>
+
+        <!-- SECCIONES -->
+        <article class="dashboard-card">
+          <div class="flex items-center justify-between">
+            <p class="dashboard-label">Secciones abiertas</p>
+            <div class="dashboard-icon bg-indigo-50 text-indigo-600">
+              <svg lucideCalendarDays [size]="23"></svg>
+            </div>
+          </div>
+
+          <p class="dashboard-value">
+            {{ datos.secciones_abiertas }}
+          </p>
+
+          <p class="dashboard-description">
+            Secciones disponibles
+          </p>
+        </article>
+
+        <!-- AULAS -->
+        <article class="dashboard-card">
+          <div class="flex items-center justify-between">
+            <p class="dashboard-label">Aulas activas</p>
+            <div class="dashboard-icon bg-rose-50 text-rose-600">
+              <svg lucideSchool [size]="23"></svg>
+            </div>
+          </div>
+
+          <p class="dashboard-value">
+            {{ datos.aulas_activas }}
+          </p>
+
+          <p class="dashboard-description">
+            Ambientes habilitados
+          </p>
+        </article>
+
+      </div>
+
+    </section>
+
+
+    <!-- PERIODO Y ÚLTIMAS MATRÍCULAS -->
+    <section class="grid grid-cols-1 gap-5 xl:grid-cols-3">
+
+      <!-- PERIODO ACTIVO -->
+      <article class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <div class="flex items-center gap-3">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <svg lucideCalendarDays [size]="23"></svg>
+          </div>
+
+          <div>
+            <h2 class="font-bold text-slate-800">
+              Periodo académico
+            </h2>
+
+            <p class="text-xs text-slate-500">
+              Periodo actualmente activo
+            </p>
+          </div>
+        </div>
+
+        @if (periodoActivo(); as periodo) {
+
+          <div class="mt-6">
+            <p class="text-xl font-bold text-slate-800">
+              {{ periodo.nombre }}
+            </p>
+
+            <p class="mt-2 text-sm text-slate-500">
+              Código: {{ periodo.codigo }}
+            </p>
+
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
+              <span class="text-xs text-slate-500">
+                {{ periodo.fecha_inicio | date:'dd/MM/yyyy' }}
+                -
+                {{ periodo.fecha_fin | date:'dd/MM/yyyy' }}
+              </span>
+
+              <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                {{ periodo.estado }}
+              </span>
+            </div>
+          </div>
+
+        } @else {
+
+          <div class="mt-6 rounded-lg bg-slate-50 p-4 text-center">
+            <p class="text-sm text-slate-500">
+              No hay un periodo académico activo.
+            </p>
+          </div>
+
+        }
+
+      </article>
+
+
+      <!-- ÚLTIMAS MATRÍCULAS -->
+      <article class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm xl:col-span-2">
+
+        <div class="mb-5">
+          <h2 class="font-bold text-slate-800">
+            Últimas matrículas
+          </h2>
+
+          <p class="mt-1 text-xs text-slate-500">
+            Los cinco registros más recientes.
+          </p>
+        </div>
+
+        @if (ultimasMatriculas().length > 0) {
+
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[600px] text-left">
+
+              <thead>
+                <tr class="border-b border-slate-100 text-xs text-slate-500">
+                  <th class="px-3 py-3 font-semibold">Estudiante</th>
+                  <th class="px-3 py-3 font-semibold">Periodo</th>
+                  <th class="px-3 py-3 font-semibold">Fecha</th>
+                  <th class="px-3 py-3 font-semibold">Estado</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (matricula of ultimasMatriculas(); track matricula.id) {
+                  <tr class="border-b border-slate-50 last:border-0">
+
+                    <td class="px-3 py-4">
+                      <p class="text-sm font-semibold text-slate-800">
+                        {{ matricula.nombres_estudiante }}
+                        {{ matricula.apellidos_estudiante }}
+                      </p>
+
+                      <p class="mt-1 text-xs text-slate-500">
+                        {{ matricula.codigo_estudiante }}
+                      </p>
+                    </td>
+
+                    <td class="px-3 py-4 text-sm text-slate-600">
+                      {{ matricula.periodo_academico }}
+                    </td>
+
+                    <td class="px-3 py-4 text-sm text-slate-600">
+                      {{ matricula.fecha_matricula | date:'dd/MM/yyyy' }}
+                    </td>
+
+                    <td class="px-3 py-4">
+                      <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-700">
+                        {{ matricula.estado }}
+                      </span>
+                    </td>
+
+                  </tr>
+                }
+              </tbody>
+
+            </table>
+          </div>
+
+        } @else {
+
+          <div class="rounded-lg bg-slate-50 p-6 text-center">
+            <p class="text-sm text-slate-500">
+              Todavía no hay matrículas registradas.
+            </p>
+          </div>
+
+        }
+
+      </article>
+
+    </section>
+
+  }
+
+</div>

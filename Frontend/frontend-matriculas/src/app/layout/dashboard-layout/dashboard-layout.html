@@ -1,0 +1,274 @@
+
+<div class="flex h-screen w-full overflow-hidden bg-slate-50">
+
+  <!-- FONDO PARA MÓVILES -->
+  @if (menuAbierto()) {
+    <button
+      type="button"
+      aria-label="Cerrar menú"
+      (click)="cerrarMenu()"
+      class="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-sm lg:hidden">
+    </button>
+  }
+
+  <!-- MENÚ LATERAL -->
+  <aside
+    class="fixed inset-y-0 left-0 z-50 flex w-[260px] -translate-x-full flex-col bg-slate-900 text-white shadow-xl transition-transform duration-300 lg:static lg:translate-x-0 lg:shadow-none"
+    [class.translate-x-0]="menuAbierto()">
+
+    <!-- LOGOTIPO -->
+    <div class="flex h-[76px] shrink-0 items-center gap-3 border-b border-white/10 px-5">
+
+      <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 shadow-lg shadow-blue-950/30">
+        <svg lucideGraduationCap [size]="25"></svg>
+      </div>
+
+      <div class="min-w-0 flex-1">
+        <h1 class="truncate text-sm font-bold tracking-wide">
+          Instituto Tecnológico
+        </h1>
+
+        <p class="mt-1 text-xs text-slate-400">
+          del Sur
+        </p>
+      </div>
+
+      <button
+        type="button"
+        aria-label="Cerrar menú"
+        (click)="cerrarMenu()"
+        class="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white lg:hidden">
+
+        <svg lucideX [size]="19"></svg>
+
+      </button>
+    </div>
+
+    <!-- NAVEGACIÓN -->
+    <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-6">
+
+      <p class="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">
+        Principal
+      </p>
+
+      <!-- DASHBOARD -->
+      <a
+        routerLink="/dashboard"
+        routerLinkActive="bg-blue-600 text-white shadow-md shadow-blue-950/30"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="cerrarMenu()"
+        class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
+
+        <svg lucideLayoutDashboard [size]="19"></svg>
+        <span>Dashboard</span>
+      </a>
+
+      <p class="mb-3 mt-8 px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">
+        Gestión académica
+      </p>
+
+      <!-- USUARIOS -->
+      <a
+        routerLink="/usuarios"
+        routerLinkActive="bg-blue-600 text-white shadow-md shadow-blue-950/30"
+        (click)="cerrarMenu()"
+        class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
+
+        <svg lucideUsers [size]="19"></svg>
+        <span>Usuarios</span>
+      </a>
+
+      <!-- CARRERAS -->
+
+<a
+  routerLink="/carreras"
+  routerLinkActive="bg-blue-600 text-white shadow-md shadow-blue-950/30"
+  (click)="cerrarMenu()"
+  class="flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
+
+  <svg lucideGraduationCap [size]="18" [strokeWidth]="1.8"></svg>
+
+  <span>Carreras</span>
+
+</a>
+
+
+      <!-- AULAS -->
+
+<a
+  routerLink="/aulas"
+  routerLinkActive="bg-blue-600 text-white shadow-md shadow-blue-950/30"
+  (click)="cerrarMenu()"
+  class="flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
+
+  <svg lucideSchool [size]="18" [strokeWidth]="1.8"></svg>
+
+  <span>Aulas</span>
+
+</a>
+
+
+      <!-- CURSOS -->
+
+<a
+  routerLink="/cursos"
+  routerLinkActive="bg-blue-600 text-white shadow-md shadow-blue-950/30"
+  (click)="cerrarMenu()"
+  class="flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
+
+  <svg lucideBookOpen [size]="18" [strokeWidth]="1.8"></svg>
+
+  <span>Cursos</span>
+
+</a>
+
+
+      <!-- PLANES DE ESTUDIO -->
+<a
+  routerLink="/planes-estudio"
+  routerLinkActive="bg-blue-600 text-white shadow-md shadow-blue-950/30"
+  (click)="cerrarMenu()"
+  class="flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
+
+  <svg lucideBookOpen [size]="18" [strokeWidth]="1.8"></svg>
+
+  <span>Planes de estudio</span>
+
+</a>
+
+      <!-- PERIODOS ACADÉMICOS -->
+
+<a
+  routerLink="/periodos-academicos"
+  routerLinkActive="bg-blue-600 text-white shadow-md shadow-blue-950/30"
+  (click)="cerrarMenu()"
+  class="flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
+  <svg lucideCalendarDays [size]="18" [strokeWidth]="1.8"></svg>
+  <span>Períodos académicos</span>
+</a>
+
+
+      <!-- SECCIONES -->
+     <a
+  routerLink="/secciones"
+  routerLinkActive="bg-blue-600 text-white shadow-md shadow-blue-950/30"
+  (click)="cerrarMenu()"
+  class="flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
+  <svg lucideLayers [size]="18" [strokeWidth]="1.8"></svg>
+  <span>Secciones</span>
+</a>
+
+      <!-- HORARIOS -->
+      <a
+  routerLink="/horarios"
+  routerLinkActive="bg-blue-600 text-white shadow-md shadow-blue-950/30"
+  (click)="cerrarMenu()"
+  class="flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
+  <svg lucideClock3 [size]="18" [strokeWidth]="1.8"></svg>
+  <span>Horarios</span>
+</a>
+
+      <!-- MATRÍCULAS -->
+      <a
+  routerLink="/matriculas"
+  routerLinkActive="bg-blue-600 text-white shadow-md shadow-blue-950/30"
+  (click)="cerrarMenu()"
+  class="flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
+  <svg lucideClipboardCheck [size]="18" [strokeWidth]="1.8"></svg>
+  <span>Matrículas</span>
+</a>
+
+    </nav>
+
+    <!-- PIE DEL MENÚ -->
+    <div class="shrink-0 border-t border-white/10 px-5 py-4">
+
+      <p class="text-xs font-semibold text-slate-300">
+        Sistema de Control Escolar
+      </p>
+
+      <p class="mt-1 text-[11px] text-slate-500">
+        Instituto Tecnológico del Sur
+      </p>
+
+    </div>
+
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
+
+    <!-- BARRA SUPERIOR -->
+    <header class="z-30 flex h-[76px] shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
+
+      <!-- TÍTULO -->
+      <div class="flex min-w-0 items-center gap-3">
+
+        <button
+          type="button"
+          aria-label="Abrir menú"
+          (click)="alternarMenu()"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 lg:hidden">
+
+          <svg lucideMenu [size]="22"></svg>
+        </button>
+
+        <div class="min-w-0">
+          <h2 class="truncate text-base font-bold text-slate-800 sm:text-lg">
+            Panel de administración
+          </h2>
+
+          <p class="hidden text-xs text-slate-500 sm:block">
+            Sistema de Control Escolar
+          </p>
+        </div>
+
+      </div>
+
+      <!-- USUARIO -->
+      <div class="flex shrink-0 items-center gap-3 sm:gap-5">
+
+        <div class="hidden text-right sm:block">
+
+          <p class="text-sm font-semibold text-slate-800">
+            {{ usuario?.nombres }} {{ usuario?.apellidos }}
+          </p>
+
+          <p class="mt-0.5 text-xs capitalize text-slate-500">
+            {{ usuario?.rol }}
+          </p>
+
+        </div>
+
+        <!-- AVATAR -->
+        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-sm font-bold uppercase text-blue-700 ring-2 ring-blue-50">
+
+          {{ usuario?.nombres?.charAt(0) }}{{ usuario?.apellidos?.charAt(0) }}
+
+        </div>
+
+        <!-- CERRAR SESIÓN -->
+        <button
+          type="button"
+          (click)="cerrarSesion()"
+          class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-red-50 hover:text-red-600">
+
+          <svg lucideLogOut [size]="18"></svg>
+          <span class="hidden sm:inline">Salir</span>
+
+        </button>
+
+      </div>
+
+    </header>
+
+    <!-- CONTENIDO DE CADA MÓDULO -->
+    <main class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-slate-50 p-5 sm:p-6 lg:p-8">
+
+      <router-outlet />
+
+    </main>
+
+  </div>
+
+</div>

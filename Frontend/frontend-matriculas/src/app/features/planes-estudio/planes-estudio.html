@@ -1,0 +1,677 @@
+
+<div class="space-y-6">
+
+  <!-- ENCABEZADO -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800">Planes de estudio</h1>
+      <p class="text-sm text-slate-500 mt-1">
+        Administra los planes académicos y los cursos de cada carrera.
+      </p>
+    </div>
+
+    @if (esAdministrador) {
+      <button
+        type="button"
+        (click)="abrirNuevoPlan()"
+        class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition"
+      >
+        <svg lucidePlus [size]="18"></svg>
+        Nuevo plan
+      </button>
+    }
+  </div>
+
+  <!-- MENSAJES -->
+  @if (mensaje) {
+    <div
+      class="flex items-center gap-3 rounded-lg border p-4"
+      [ngClass]="tipoMensaje === 'success'
+        ? 'border-green-200 bg-green-50 text-green-700'
+        : 'border-red-200 bg-red-50 text-red-700'"
+    >
+      @if (tipoMensaje === 'success') {
+        <svg lucideCircleCheck [size]="20"></svg>
+      } @else {
+        <svg lucideCircleAlert [size]="20"></svg>
+      }
+
+      <p class="text-sm font-medium">{{ mensaje }}</p>
+
+      <button type="button" (click)="mensaje = ''" class="ml-auto">
+        <svg lucideX [size]="18"></svg>
+      </button>
+    </div>
+  }
+
+  <!-- INDICADORES -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-slate-500">Total de planes</p>
+          <p class="mt-2 text-2xl font-bold text-slate-800">
+            {{ planes.length }}
+          </p>
+        </div>
+        <div class="rounded-lg bg-blue-50 p-3 text-blue-600">
+          <svg lucideBookOpen [size]="24"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-slate-500">Planes activos</p>
+          <p class="mt-2 text-2xl font-bold text-green-600">
+            {{ totalActivos }}
+          </p>
+        </div>
+        <div class="rounded-lg bg-green-50 p-3 text-green-600">
+          <svg lucideCircleCheck [size]="24"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-slate-500">Planes inactivos</p>
+          <p class="mt-2 text-2xl font-bold text-slate-600">
+            {{ totalInactivos }}
+          </p>
+        </div>
+        <div class="rounded-lg bg-slate-100 p-3 text-slate-500">
+          <svg lucideCirclePause [size]="24"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-slate-500">Cursos asignados</p>
+          <p class="mt-2 text-2xl font-bold text-indigo-600">
+            {{ totalCursos }}
+          </p>
+        </div>
+        <div class="rounded-lg bg-indigo-50 p-3 text-indigo-600">
+          <svg lucideGraduationCap [size]="24"></svg>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FILTROS -->
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+
+      <div class="relative">
+        <svg
+          lucideSearch
+          [size]="18"
+          class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+        ></svg>
+
+        <input
+          type="text"
+          [(ngModel)]="busqueda"
+          placeholder="Buscar por carrera o versión..."
+          class="w-full rounded-lg border border-slate-200 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        />
+      </div>
+
+      <select
+        [(ngModel)]="filtroCarrera"
+        (ngModelChange)="cambiarFiltros()"
+        class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+      >
+        <option value="">Todas las carreras</option>
+        @for (carrera of carreras; track carrera.id) {
+          <option [value]="carrera.id">
+            {{ carrera.codigo }} - {{ carrera.nombre }}
+          </option>
+        }
+      </select>
+
+      <select
+        [(ngModel)]="filtroEstado"
+        (ngModelChange)="cambiarFiltros()"
+        class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+      >
+        <option value="todos">Todos los estados</option>
+        <option value="activo">Activos</option>
+        <option value="inactivo">Inactivos</option>
+      </select>
+
+    </div>
+  </div>
+
+  <!-- TABLA DE PLANES -->
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+
+    <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+      <div>
+        <h2 class="font-semibold text-slate-800">Listado de planes</h2>
+        <p class="text-xs text-slate-500 mt-1">
+          {{ planesFiltrados.length }} resultados encontrados
+        </p>
+      </div>
+    </div>
+
+    @if (cargando) {
+      <div class="flex flex-col items-center justify-center py-16">
+        <div class="h-8 w-8 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"></div>
+        <p class="mt-3 text-sm text-slate-500">Cargando planes...</p>
+      </div>
+    } @else {
+
+      @if (planesFiltrados.length > 0) {
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[850px] text-left text-sm">
+
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+              <tr>
+                <th class="px-5 py-4 font-semibold">Carrera</th>
+                <th class="px-5 py-4 font-semibold">Versión</th>
+                <th class="px-5 py-4 font-semibold">Duración</th>
+                <th class="px-5 py-4 font-semibold">Cursos</th>
+                <th class="px-5 py-4 font-semibold">Vigencia</th>
+                <th class="px-5 py-4 font-semibold">Estado</th>
+                <th class="px-5 py-4 text-right font-semibold">Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody class="divide-y divide-slate-100">
+
+              @for (plan of planesFiltrados; track plan.id) {
+                <tr class="hover:bg-slate-50 transition">
+
+                  <td class="px-5 py-4">
+                    <p class="font-semibold text-slate-800">
+                      {{ plan.carrera }}
+                    </p>
+                    <p class="text-xs text-slate-500 mt-1">
+                      {{ plan.codigo_carrera }}
+                    </p>
+                  </td>
+
+                  <td class="px-5 py-4">
+                    <span class="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                      {{ plan.version }}
+                    </span>
+                  </td>
+
+                  <td class="px-5 py-4 text-slate-600">
+                    {{ plan.duracion_ciclos }} ciclos
+                  </td>
+
+                  <td class="px-5 py-4">
+                    <span class="font-semibold text-slate-700">
+                      {{ plan.total_cursos }}
+                    </span>
+                    <span class="text-xs text-slate-400"> cursos</span>
+                  </td>
+
+                  <td class="px-5 py-4 text-xs text-slate-600">
+                    <p>{{ plan.fecha_inicio | date:'dd/MM/yyyy' }}</p>
+                    <p class="mt-1 text-slate-400">
+                      {{ plan.fecha_fin
+                        ? (plan.fecha_fin | date:'dd/MM/yyyy')
+                        : 'Sin fecha final' }}
+                    </p>
+                  </td>
+
+                  <td class="px-5 py-4">
+                    @if (plan.activo) {
+                      <span class="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700">
+                        <span class="h-1.5 w-1.5 rounded-full bg-green-500"></span>
+                        Activo
+                      </span>
+                    } @else {
+                      <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                        <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>
+                        Inactivo
+                      </span>
+                    }
+                  </td>
+
+                  <td class="px-5 py-4">
+                    <div class="flex items-center justify-end gap-2">
+
+                      <button
+                        type="button"
+                        (click)="abrirDetalle(plan)"
+                        title="Ver cursos"
+                        class="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-blue-50 hover:text-blue-600"
+                      >
+                        <svg lucideEye [size]="17"></svg>
+                      </button>
+
+                      @if (esAdministrador) {
+                        <button
+                          type="button"
+                          (click)="abrirEditarPlan(plan)"
+                          title="Editar plan"
+                          class="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-amber-50 hover:text-amber-600"
+                        >
+                          <svg lucidePencil [size]="17"></svg>
+                        </button>
+
+                        <button
+                          type="button"
+                          (click)="cambiarEstadoPlan(plan)"
+                          [title]="plan.activo ? 'Desactivar plan' : 'Activar plan'"
+                          class="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-red-50 hover:text-red-600"
+                        >
+                          <svg lucidePower [size]="17"></svg>
+                        </button>
+                      }
+
+                    </div>
+                  </td>
+
+                </tr>
+              }
+
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="flex flex-col items-center justify-center py-16 text-center">
+          <svg lucideBookX [size]="42" class="text-slate-300"></svg>
+          <h3 class="mt-4 font-semibold text-slate-700">
+            No se encontraron planes
+          </h3>
+          <p class="mt-1 text-sm text-slate-500">
+            No hay resultados que coincidan con los filtros seleccionados.
+          </p>
+        </div>
+      }
+
+    }
+  </div>
+
+</div>
+
+<!-- ====================================== -->
+<!-- MODAL REGISTRAR / EDITAR PLAN -->
+<!-- ====================================== -->
+
+@if (modalPlan) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+
+    <div class="w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-xl">
+
+      <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">
+            {{ modoEdicion ? 'Editar plan de estudio' : 'Registrar plan de estudio' }}
+          </h2>
+          <p class="mt-1 text-xs text-slate-500">
+            Completa la información académica del plan.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarModalPlan()"
+          class="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
+        >
+          <svg lucideX [size]="20"></svg>
+        </button>
+      </div>
+
+      <form (ngSubmit)="guardarPlan()" class="space-y-4 p-6">
+
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-slate-700">
+            Carrera <span class="text-red-500">*</span>
+          </label>
+
+          <select
+            name="carrera_id"
+            [(ngModel)]="formularioPlan.carrera_id"
+            required
+            class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+          >
+            <option value="">Seleccionar carrera</option>
+            @for (carrera of carreras; track carrera.id) {
+              <option [value]="carrera.id">
+                {{ carrera.codigo }} - {{ carrera.nombre }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-slate-700">
+            Versión del plan <span class="text-red-500">*</span>
+          </label>
+
+          <input
+            type="text"
+            name="version"
+            [(ngModel)]="formularioPlan.version"
+            maxlength="30"
+            required
+            placeholder="Ejemplo: 2026"
+            class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-slate-700">
+              Fecha de inicio <span class="text-red-500">*</span>
+            </label>
+
+            <input
+              type="date"
+              name="fecha_inicio"
+              [(ngModel)]="formularioPlan.fecha_inicio"
+              required
+              class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-slate-700">
+              Fecha final
+            </label>
+
+            <input
+              type="date"
+              name="fecha_fin"
+              [(ngModel)]="formularioPlan.fecha_fin"
+              class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+            />
+          </div>
+
+        </div>
+
+        <div class="flex justify-end gap-3 border-t border-slate-100 pt-4">
+
+          <button
+            type="button"
+            (click)="cerrarModalPlan()"
+            class="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+          >
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="guardando"
+            class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+          >
+            {{ guardando ? 'Guardando...' : (modoEdicion ? 'Actualizar plan' : 'Registrar plan') }}
+          </button>
+
+        </div>
+
+      </form>
+    </div>
+  </div>
+}
+
+<!-- ====================================== -->
+<!-- DETALLE DEL PLAN Y SUS CURSOS -->
+<!-- ====================================== -->
+
+@if (mostrarDetalle && planSeleccionado) {
+  <div class="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-4">
+
+    <div class="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl bg-white shadow-xl">
+
+      <div class="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">
+            {{ planSeleccionado.carrera }}
+          </h2>
+          <p class="mt-1 text-sm text-slate-500">
+            Plan {{ planSeleccionado.version }} ·
+            {{ planSeleccionado.duracion_ciclos }} ciclos académicos
+          </p>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarDetalle()"
+          class="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
+        >
+          <svg lucideX [size]="20"></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 space-y-5 overflow-y-auto p-6">
+
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 class="font-semibold text-slate-800">Cursos del plan</h3>
+            <p class="mt-1 text-sm text-slate-500">
+              {{ cursosPlan.length }} cursos asignados.
+            </p>
+          </div>
+
+          @if (esAdministrador && planSeleccionado.activo) {
+            <button
+              type="button"
+              (click)="abrirAgregarCurso()"
+              class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+            >
+              <svg lucidePlus [size]="18"></svg>
+              Agregar curso
+            </button>
+          }
+        </div>
+
+        @for (ciclo of ciclosPlan; track ciclo) {
+          <div class="overflow-hidden rounded-lg border border-slate-200">
+
+            <div class="flex items-center justify-between bg-slate-50 px-4 py-3">
+              <h4 class="font-semibold text-slate-700">
+                Ciclo {{ ciclo }}
+              </h4>
+              <span class="text-xs text-slate-500">
+                {{ cursosPorCiclo(ciclo).length }} cursos
+              </span>
+            </div>
+
+            @if (cursosPorCiclo(ciclo).length > 0) {
+              <div class="divide-y divide-slate-100">
+
+                @for (curso of cursosPorCiclo(ciclo); track curso.detalle_id) {
+                  <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+
+                    <div class="min-w-0">
+                      <p class="font-semibold text-slate-800">
+                        {{ curso.codigo_curso }} - {{ curso.curso }}
+                      </p>
+
+                      <div class="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
+                        <span>{{ curso.creditos }} créditos</span>
+                        <span>{{ curso.horas_teoricas }} h teóricas</span>
+                        <span>{{ curso.horas_practicas }} h prácticas</span>
+
+                        @if (curso.obligatorio) {
+                          <span class="font-semibold text-blue-600">Obligatorio</span>
+                        } @else {
+                          <span class="font-semibold text-slate-500">Electivo</span>
+                        }
+                      </div>
+                    </div>
+
+                    @if (esAdministrador && planSeleccionado.activo) {
+                      <div class="flex shrink-0 items-center gap-2">
+
+                        <button
+                          type="button"
+                          (click)="abrirEditarCurso(curso)"
+                          title="Editar curso"
+                          class="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-amber-50 hover:text-amber-600"
+                        >
+                          <svg lucidePencil [size]="17"></svg>
+                        </button>
+
+                        <button
+                          type="button"
+                          (click)="retirarCurso(curso)"
+                          title="Retirar curso"
+                          class="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-red-50 hover:text-red-600"
+                        >
+                          <svg lucideTrash2 [size]="17"></svg>
+                        </button>
+
+                      </div>
+                    }
+
+                  </div>
+                }
+
+              </div>
+            } @else {
+              <p class="px-4 py-5 text-center text-sm text-slate-400">
+                No hay cursos asignados a este ciclo.
+              </p>
+            }
+
+          </div>
+        }
+
+      </div>
+
+      <div class="flex justify-end border-t border-slate-100 px-6 py-4">
+        <button
+          type="button"
+          (click)="cerrarDetalle()"
+          class="rounded-lg border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+        >
+          Cerrar
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- ====================================== -->
+<!-- MODAL AGREGAR / EDITAR CURSO -->
+<!-- ====================================== -->
+
+@if (modalCurso && planSeleccionado) {
+  <div class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4">
+
+    <div class="w-full max-w-md overflow-hidden rounded-xl bg-white shadow-xl">
+
+      <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">
+            {{ editandoCurso ? 'Editar curso del plan' : 'Agregar curso al plan' }}
+          </h2>
+          <p class="mt-1 text-xs text-slate-500">
+            {{ planSeleccionado.carrera }} · Versión {{ planSeleccionado.version }}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarModalCurso()"
+          class="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
+        >
+          <svg lucideX [size]="20"></svg>
+        </button>
+      </div>
+
+      <form (ngSubmit)="guardarCurso()" class="space-y-4 p-6">
+
+        @if (!editandoCurso) {
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-slate-700">
+              Curso <span class="text-red-500">*</span>
+            </label>
+
+            <select
+              name="curso_id"
+              [(ngModel)]="formularioCurso.curso_id"
+              required
+              class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+            >
+              <option value="">Seleccionar curso</option>
+              @for (curso of cursosDisponibles; track curso.id) {
+                <option [value]="curso.id">
+                  {{ curso.codigo }} - {{ curso.nombre }}
+                </option>
+              }
+            </select>
+          </div>
+        }
+
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-slate-700">
+            Ciclo académico <span class="text-red-500">*</span>
+          </label>
+
+          <select
+            name="ciclo"
+            [(ngModel)]="formularioCurso.ciclo"
+            required
+            class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+          >
+            @for (ciclo of ciclosPlan; track ciclo) {
+              <option [ngValue]="ciclo">
+                Ciclo {{ ciclo }}
+              </option>
+            }
+          </select>
+
+          <p class="mt-1 text-xs text-slate-400">
+            Duración máxima: {{ planSeleccionado.duracion_ciclos }} ciclos.
+          </p>
+        </div>
+
+        <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 p-3">
+          <input
+            type="checkbox"
+            name="obligatorio"
+            [(ngModel)]="formularioCurso.obligatorio"
+            class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+          />
+          <div>
+            <p class="text-sm font-medium text-slate-700">
+              Curso obligatorio
+            </p>
+            <p class="text-xs text-slate-500">
+              Desmarca si el curso es electivo.
+            </p>
+          </div>
+        </label>
+
+        <div class="flex justify-end gap-3 border-t border-slate-100 pt-4">
+
+          <button
+            type="button"
+            (click)="cerrarModalCurso()"
+            class="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+          >
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="guardando"
+            class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+          >
+            {{ guardando ? 'Guardando...' : (editandoCurso ? 'Actualizar curso' : 'Agregar curso') }}
+          </button>
+
+        </div>
+
+      </form>
+    </div>
+  </div>
+}

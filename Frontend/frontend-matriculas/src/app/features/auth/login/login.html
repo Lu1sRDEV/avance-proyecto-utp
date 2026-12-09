@@ -1,0 +1,186 @@
+
+<main class="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
+
+  <section class="w-full max-w-[460px] rounded-2xl border border-slate-200 bg-white p-7 shadow-xl shadow-slate-200/60 sm:p-9">
+
+    <!-- IDENTIDAD INSTITUCIONAL -->
+    <div class="mb-8 text-center">
+
+      <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/25">
+        <svg lucideGraduationCap [size]="34" [strokeWidth]="1.8"></svg>
+      </div>
+
+      <h1 class="text-2xl font-bold tracking-tight text-slate-800 sm:text-[26px]">
+        Instituto Tecnológico del Sur
+      </h1>
+
+
+
+      <div class="mx-auto mt-3 h-1 w-12 rounded-full bg-blue-600"></div>
+
+    </div>
+
+    <!-- TÍTULO DEL FORMULARIO -->
+    <div class="mb-6">
+      <h2 class="text-xl font-semibold text-slate-800">
+        Iniciar sesión
+      </h2>
+
+      <p class="mt-1 text-sm text-slate-500">
+        Ingresa tus credenciales para acceder al sistema.
+      </p>
+    </div>
+
+    <!-- MENSAJE DE ERROR -->
+    @if (mensajeError()) {
+      <div class="mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700">
+
+        <svg lucideAlertCircle class="mt-0.5 shrink-0" [size]="19"></svg>
+
+        <p>{{ mensajeError() }}</p>
+
+      </div>
+    }
+
+    <!-- FORMULARIO -->
+    <form
+      [formGroup]="formulario"
+      (ngSubmit)="iniciarSesion()"
+      class="space-y-5"
+    >
+
+      <!-- CORREO -->
+      <div>
+
+        <label
+          for="correo"
+          class="mb-2 block text-sm font-semibold text-slate-700"
+        >
+          Correo electrónico
+        </label>
+
+        <div class="relative">
+
+          <svg
+            lucideMail
+            class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+            [size]="19"
+          ></svg>
+
+          <input
+            id="correo"
+            type="email"
+            formControlName="correo"
+            placeholder="usuario@instituto.edu.pe"
+            autocomplete="username"
+            class="w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 text-[15px] text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+            [class.border-red-500]="
+              formulario.controls.correo.touched &&
+              formulario.controls.correo.invalid
+            "
+          />
+
+        </div>
+
+        @if (
+          formulario.controls.correo.touched &&
+          formulario.controls.correo.hasError('required')
+        ) {
+          <p class="mt-1.5 text-xs text-red-600">
+            El correo es obligatorio.
+          </p>
+        }
+
+        @if (
+          formulario.controls.correo.touched &&
+          formulario.controls.correo.hasError('email')
+        ) {
+          <p class="mt-1.5 text-xs text-red-600">
+            Ingresa un correo válido.
+          </p>
+        }
+
+      </div>
+
+      <!-- CONTRASEÑA -->
+      <div>
+
+        <label
+          for="password"
+          class="mb-2 block text-sm font-semibold text-slate-700"
+        >
+          Contraseña
+        </label>
+
+        <div class="relative">
+
+          <svg
+            lucideLockKeyhole
+            class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+            [size]="19"
+          ></svg>
+
+          <input
+            id="password"
+            [type]="mostrarPassword() ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Ingresa tu contraseña"
+            autocomplete="current-password"
+            class="w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-12 text-[15px] text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+            [class.border-red-500]="
+              formulario.controls.password.touched &&
+              formulario.controls.password.invalid
+            "
+          />
+
+          <button
+            type="button"
+            (click)="alternarPassword()"
+            [attr.aria-label]="mostrarPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            class="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-blue-600"
+          >
+
+            @if (mostrarPassword()) {
+              <svg lucideEyeOff [size]="19"></svg>
+            } @else {
+              <svg lucideEye [size]="19"></svg>
+            }
+
+          </button>
+
+        </div>
+
+        @if (
+          formulario.controls.password.touched &&
+          formulario.controls.password.hasError('required')
+        ) {
+          <p class="mt-1.5 text-xs text-red-600">
+            La contraseña es obligatoria.
+          </p>
+        }
+
+      </div>
+
+      <!-- BOTÓN DE ACCESO -->
+      <button
+        type="submit"
+        [disabled]="cargando()"
+        class="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-[15px] font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
+      >
+
+        @if (cargando()) {
+          <svg lucideLoaderCircle class="animate-spin" [size]="20"></svg>
+          <span>Verificando credenciales...</span>
+        } @else {
+          <span>Iniciar sesión</span>
+        }
+
+      </button>
+
+    </form>
+
+
+
+  </section>
+
+</main>

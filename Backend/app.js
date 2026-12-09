@@ -1,133 +1,101 @@
+
+require("dotenv").config();
+
 const express = require("express");
-const mysql = require("mysql2");
 const cors = require("cors");
 
+// Importar la conexión centralizada
+const pool = require("./config/database");
+
+const authRoutes = require("./routes/auth.routes");
+const usuariosRoutes = require("./routes/usuarios.routes");
+
+const carrerasRoutes = require("./routes/carreras.routes");
+
+const aulasRoutes = require("./routes/aulas.routes");
+const cursosRoutes = require("./routes/cursos.routes");
+const planesEstudioRoutes = require("./routes/planes-estudio.routes");
+const periodosAcademicosRoutes = require("./routes/periodos-academicos.routes");
+const seccionesRoutes = require("./routes/secciones.routes");   
+const horariosRoutes = require("./routes/horarios.routes");
+const matriculasRoutes = require("./routes/matriculas.routes");
+const dashboardRoutes = require("./routes/dashboard.routes");
+
+
+
 const app = express();
-const PUERTO = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3000;
 
-// Configuración de Middlewares
-app.use(cors());
-app.use(express.json()); // Permite recibir datos en formato JSON desde Angular
+// Configuración de CORS
+const origenesPermitidos = (
+    process.env.CORS_ORIGINS || "http://localhost:4200"
+).split(",").map(origen => origen.trim());
 
-// Configuración de la conexión a MySQL
-const conexion = mysql.createPool({
-    host: process.env.DB_HOST || "localhost",
-    port: process.env.DB_PORT || "3305",
-    database: process.env.DB_NAME || "controlescolarbd",
-    user: process.env.DB_USER || "root",
-    password: process.env.DB_PASSWORD || "Alumno26#",
-    waitForConnections: true,
-    connectionLimit: 10
+app.use(cors({
+    origin: origenesPermitidos
+}));
+
+app.use(express.json());
+
+
+
+// Rutas 
+app.use("/api/auth", authRoutes);
+app.use("/api/usuarios", usuariosRoutes);
+app.use("/api/carreras", carrerasRoutes);
+app.use("/api/aulas", aulasRoutes);
+app.use("/api/cursos", cursosRoutes);
+
+app.use("/api/planes-estudio", planesEstudioRoutes);
+app.use("/api/periodos-academicos", periodosAcademicosRoutes);
+app.use("/api/secciones", seccionesRoutes);
+app.use("/api/horarios", horariosRoutes);
+app.use("/api/matriculas", matriculasRoutes);
+app.use("/api/dashboard", dashboardRoutes);
+
+
+
+// Ruta principal
+app.get("/", (req, res) => {
+    res.json({
+        mensaje: "API del Sistema de Control Escolar",
+        estado: "Funcionando"
+    });
 });
 
-conexion.getConnection((error, conn) => {
-    if (error) {
-        console.error("❌ Error al conectar a la base de datos: " + error.message);
-    } else {
-        console.log("✅ Conexión exitosa a la base de datos 'controlescolarbd'");
-        conn.release();
+// Verificar conexión con PostgreSQL
+app.get("/api/health", async (req, res) => {
+    try {
+        const resultado = await pool.query(`
+            SELECT
+                NOW() AS fecha_servidor,
+                current_database() AS base_datos
+        `);
+
+        res.status(200).json({
+            estado: "conectado",
+            mensaje: "Conexion exitosa con PostgreSQL",
+            base_datos: resultado.rows[0].base_datos,
+            fecha_servidor: resultado.rows[0].fecha_servidor
+        });
+
+    } catch (error) {
+        console.error(
+            "Error al verificar PostgreSQL:",
+            error.message
+        );
+
+        res.status(500).json({
+            estado: "error",
+            mensaje: "No se pudo conectar con la base de datos"
+        });
     }
 });
 
-/**
- * 1. GET /alumnos
- * Obtiene la lista completa de todos los alumnos matriculados.
- */
-app.get("/alumnos", (req, res) => {
-    const consulta = "SELECT * FROM alumnos  ";
-
-    conexion.query(consulta, (error, resultados) => {
-        if (error) {
-            return res.status(500).json({
-                error: "Error al consultar los alumnos",
-                detalles: error.message
-            });
-        }
-        res.json(resultados);
-    });
-});
-
-/**
- * 2. POST /alumnos/matricular
- * Registra un nuevo alumno en la base de datos.
- */
-app.post("/alumnos/matricular", (req, res) => {
-    // Estructuramos el objeto alineado a las columnas de la tabla alumnos
-    const nuevoAlumno = {
-        alu_codigo: req.body.alu_codigo,
-        alu_dni: req.body.alu_dni,
-        alu_nombres: req.body.alu_nombres,
-        alu_apellidos: req.body.alu_apellidos,
-        alu_carrera: req.body.alu_carrera,
-        alu_correo: req.body.alu_correo
-    };
-
-    const consulta = "INSERT INTO alumnos SET ?";
-
-    conexion.query(consulta, nuevoAlumno, (error, resultado) => {
-        if (error) {
-            // Manejo del error en caso de DNI o Código duplicados (Error 1062 en MySQL)
-            if (error.errno === 1062) {
-                return res.status(400).json({
-                    error: "El DNI o el Código de alumno ya se encuentra registrado."
-                });
-            }
-            return res.status(500).json({
-                error: "Error al matricular al alumno",
-                detalles: error.message
-            });
-        }
-
-        res.status(201).json({
-            mensaje: "Alumno matriculado correctamente",
-            id_generado: resultado.insertId
-        });
-    });
-});
-
-
-/**
- * 3. PUT /alumnos/:id
- * Actualiza los datos de un alumno existente mediante su ID.
- */
-app.put("/alumnos/:id", (req, res) => {
-    const id = req.params.id;
-    const datosActualizados = {
-        alu_codigo: req.body.alu_codigo,
-        alu_dni: req.body.alu_dni,
-        alu_nombres: req.body.alu_nombres,
-        alu_apellidos: req.body.alu_apellidos,
-        alu_carrera: req.body.alu_carrera,
-        alu_correo: req.body.alu_correo
-    };
-
-    const consulta = "UPDATE alumnos SET ? WHERE alu_id = ?";
-
-    conexion.query(consulta, [datosActualizados, id], (error, resultado) => {
-        if (error) {
-            return res.status(500).json({ error: "Error al actualizar alumno", detalles: error.message });
-        }
-        res.json({ mensaje: "Alumno actualizado correctamente", alumno: datosActualizados });
-    });
-});
-
-/**
- * 4. DELETE /alumnos/:id
- * Elimina permanentemente a un alumno de la base de datos mediante su ID.
- */
-app.delete("/alumnos/:id", (req, res) => {
-    const id = req.params.id;
-    const consulta = "DELETE FROM alumnos WHERE alu_id = ?";
-
-    conexion.query(consulta, [id], (error, resultado) => {
-        if (error) {
-            return res.status(500).json({ error: "Error al eliminar alumno", detalles: error.message });
-        }
-        res.json({ mensaje: "Alumno eliminado correctamente" });
-    });
-});
-
-// Iniciar el servidor web
-app.listen(PUERTO, () => {
-    console.log("🚀 Servidor backend corriendo en http://localhost:" + PUERTO);
+// Iniciar servidor
+app.listen(PORT, () => {
+    console.log("---------------------------------------");
+    console.log("Sistema de Control Escolar");
+    console.log(`Backend ejecutandose en puerto ${PORT}`);
+    console.log("---------------------------------------");
 });

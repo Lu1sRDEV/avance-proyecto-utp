@@ -1,0 +1,378 @@
+
+<div class="space-y-6">
+
+  <!-- Encabezado -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800">Gestión de secciones</h1>
+      <p class="text-sm text-gray-500 mt-1">
+        Administra las secciones de los cursos por período académico.
+      </p>
+    </div>
+
+    @if (esAdministrador) {
+      <button
+        type="button"
+        (click)="abrirRegistro()"
+        class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium transition">
+        + Nueva sección
+      </button>
+    }
+  </div>
+
+  <!-- Mensaje -->
+  @if (mensaje) {
+    <div
+      class="p-4 rounded-lg flex justify-between items-center"
+      [ngClass]="tipoMensaje === 'success'
+        ? 'bg-green-50 text-green-700 border border-green-200'
+        : 'bg-red-50 text-red-700 border border-red-200'">
+      <span>{{ mensaje }}</span>
+      <button type="button" (click)="cerrarMensaje()" class="font-bold">×</button>
+    </div>
+  }
+
+  <!-- Filtros -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+    <h2 class="font-semibold text-gray-800 mb-4">Filtros de búsqueda</h2>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">
+          Buscar
+        </label>
+        <input
+          type="text"
+          [(ngModel)]="buscar"
+          (keyup.enter)="buscarSecciones()"
+          placeholder="Código o nombre del curso..."
+          class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">
+          ID del curso
+        </label>
+        <input
+          type="number"
+          min="1"
+          [(ngModel)]="filtroCurso"
+          (keyup.enter)="buscarSecciones()"
+          placeholder="Todos los cursos"
+          class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">
+          ID del período
+        </label>
+        <input
+          type="number"
+          min="1"
+          [(ngModel)]="filtroPeriodo"
+          (keyup.enter)="buscarSecciones()"
+          placeholder="Todos los períodos"
+          class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">
+          ID del docente
+        </label>
+        <input
+          type="number"
+          min="1"
+          [(ngModel)]="filtroDocente"
+          (keyup.enter)="buscarSecciones()"
+          placeholder="Todos los docentes"
+          class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">
+          Estado
+        </label>
+        <select
+          [(ngModel)]="filtroEstado"
+          class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="">Todos los estados</option>
+          <option value="abierta">Abierta</option>
+          <option value="cerrada">Cerrada</option>
+          <option value="cancelada">Cancelada</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="flex flex-wrap gap-3 mt-4">
+      <button
+        type="button"
+        (click)="buscarSecciones()"
+        class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg transition">
+        Buscar
+      </button>
+
+      <button
+        type="button"
+        (click)="limpiarFiltros()"
+        class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2 rounded-lg transition">
+        Limpiar filtros
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabla -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+
+    <div class="p-5 border-b border-gray-200 flex justify-between items-center">
+      <div>
+        <h2 class="font-semibold text-gray-800">Secciones registradas</h2>
+        <p class="text-sm text-gray-500 mt-1">
+          Total: {{ secciones.length }} secciones
+        </p>
+      </div>
+    </div>
+
+    @if (cargando) {
+      <div class="p-10 text-center text-gray-500">
+        Cargando secciones...
+      </div>
+    } @else if (secciones.length === 0) {
+      <div class="p-10 text-center">
+        <p class="text-gray-600 font-medium">No se encontraron secciones.</p>
+        <p class="text-gray-400 text-sm mt-1">
+          Prueba modificando los filtros de búsqueda.
+        </p>
+      </div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-gray-50 text-gray-600 uppercase text-xs">
+            <tr>
+              <th class="px-5 py-4">Código</th>
+              <th class="px-5 py-4">Curso</th>
+              <th class="px-5 py-4">Período</th>
+              <th class="px-5 py-4">Docente</th>
+              <th class="px-5 py-4">Aula</th>
+              <th class="px-5 py-4">Capacidad</th>
+              <th class="px-5 py-4">Estado</th>
+              @if (esAdministrador) {
+                <th class="px-5 py-4 text-center">Acciones</th>
+              }
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-gray-100">
+            @for (seccion of secciones; track seccion.id) {
+              <tr class="hover:bg-gray-50 transition">
+
+                <td class="px-5 py-4 font-semibold text-gray-800">
+                  {{ seccion.codigo }}
+                </td>
+
+                <td class="px-5 py-4">
+                  <p class="font-medium text-gray-800">{{ seccion.curso }}</p>
+                  <p class="text-xs text-gray-500">{{ seccion.codigo_curso }}</p>
+                </td>
+
+                <td class="px-5 py-4">
+                  <p class="text-gray-800">{{ seccion.periodo }}</p>
+                  <p class="text-xs text-gray-500">{{ seccion.codigo_periodo }}</p>
+                </td>
+
+                <td class="px-5 py-4 text-gray-600">
+                  {{ nombreDocente(seccion) }}
+                </td>
+
+                <td class="px-5 py-4 text-gray-600">
+                  @if (seccion.aula_id) {
+                    {{ seccion.codigo_aula }} - {{ seccion.aula }}
+                  } @else {
+                    Sin asignar
+                  }
+                </td>
+
+                <td class="px-5 py-4 text-gray-700">
+                  {{ seccion.capacidad }} estudiantes
+                </td>
+
+                <td class="px-5 py-4">
+                  <span
+                    class="px-3 py-1 rounded-full text-xs font-semibold"
+                    [ngClass]="{
+                      'bg-green-100 text-green-700': seccion.estado === 'abierta',
+                      'bg-gray-100 text-gray-700': seccion.estado === 'cerrada',
+                      'bg-red-100 text-red-700': seccion.estado === 'cancelada'
+                    }">
+                    {{ seccion.estado | titlecase }}
+                  </span>
+                </td>
+
+                @if (esAdministrador) {
+                  <td class="px-5 py-4">
+                    <div class="flex justify-center items-center gap-2">
+                      <button
+                        type="button"
+                        (click)="abrirEdicion(seccion)"
+                        class="text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg">
+                        Editar
+                      </button>
+
+                      <select
+                        [ngModel]="seccion.estado"
+                        (ngModelChange)="cambiarEstado(seccion, $event)"
+                        class="border border-gray-300 rounded-lg px-2 py-2 text-xs">
+                        @for (estado of estados; track estado) {
+                          <option [value]="estado">{{ estado | titlecase }}</option>
+                        }
+                      </select>
+                    </div>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Modal de registro y edición -->
+@if (modalAbierto) {
+  <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl rounded-xl shadow-xl max-h-[90vh] overflow-y-auto">
+
+      <div class="flex justify-between items-center p-5 border-b border-gray-200">
+        <div>
+          <h2 class="text-lg font-bold text-gray-800">
+            {{ editando ? 'Editar sección' : 'Registrar sección' }}
+          </h2>
+          <p class="text-sm text-gray-500 mt-1">
+            Completa los datos de la sección académica.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          (click)="cerrarModal()"
+          class="text-gray-400 hover:text-gray-700 text-2xl">
+          ×
+        </button>
+      </div>
+
+      <form (ngSubmit)="guardar()" class="p-5 space-y-4">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              ID del curso *
+            </label>
+            <input
+              type="number"
+              name="curso_id"
+              min="1"
+              required
+              [(ngModel)]="formulario.curso_id"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              ID del período académico *
+            </label>
+            <input
+              type="number"
+              name="periodo_id"
+              min="1"
+              required
+              [(ngModel)]="formulario.periodo_id"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              ID del docente (opcional)
+            </label>
+            <input
+              type="number"
+              name="docente_id"
+              min="1"
+              [(ngModel)]="formulario.docente_id"
+              placeholder="Sin asignar"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              ID del aula (opcional)
+            </label>
+            <input
+              type="number"
+              name="aula_id"
+              min="1"
+              [(ngModel)]="formulario.aula_id"
+              placeholder="Sin asignar"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Código de sección *
+            </label>
+            <input
+              type="text"
+              name="codigo"
+              maxlength="20"
+              required
+              [(ngModel)]="formulario.codigo"
+              placeholder="Ej. SEC-01"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Capacidad *
+            </label>
+            <input
+              type="number"
+              name="capacidad"
+              min="1"
+              required
+              [(ngModel)]="formulario.capacidad"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+          </div>
+
+        </div>
+
+        <p class="text-xs text-gray-500">
+          El docente y el aula son opcionales. El servidor validará que los
+          registros relacionados estén activos y que la capacidad no supere
+          la capacidad del aula asignada.
+        </p>
+
+        <div class="flex justify-end gap-3 pt-4 border-t border-gray-200">
+          <button
+            type="button"
+            (click)="cerrarModal()"
+            [disabled]="guardando"
+            class="px-5 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="guardando"
+            class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50">
+            {{ guardando
+              ? 'Guardando...'
+              : (editando ? 'Actualizar sección' : 'Registrar sección') }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+}
