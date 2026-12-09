@@ -1,6 +1,6 @@
+
 name: CI/CD Pipeline - Sistema de Matrículas UTP
 
-# 1. EVENTO DISPARADOR (Triggers)
 on:
   push:
     branches:
@@ -10,85 +10,79 @@ on:
     branches:
       - main
       - develop
-  workflow_dispatch: # Permite ejecución manual desde la pestaña Actions de GitHub
+  workflow_dispatch:
 
-# Variables globales del flujo de trabajo
 env:
   NODE_VERSION: '22.x'
   FRONTEND_DIR: './Frontend/frontend-matriculas'
   BACKEND_DIR: './Backend'
 
 jobs:
-  # =========================================================================
-  # JOB 1: Integración Continua del Backend y Base de Datos (CI - Backend)
-  # =========================================================================
+  # JOB 1: Integración Continua del Backend
   ci-backend:
     name: Validar Backend (Node.js + Express + MySQL)
     runs-on: ubuntu-latest
 
-    # Contenedor de servicio MySQL para validar el esquema SQL en integración
     services:
       mysql:
         image: mysql:8.0
         env:
-          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+          MYSQL_ROOT_PASSWORD: ci_root_password
           MYSQL_DATABASE: controlescolarbd
         ports:
           - 3305:3306
         options: >-
-          --health-cmd="mysqladmin ping -h localhost -u root -p${{ secrets.MYSQL_ROOT_PASSWORD }}"
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root -pci_root_password"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=5
 
     steps:
-      - name: 1. Descargar código fuente (Checkout)
+      - name: 1. Descargar código fuente
         uses: actions/checkout@v4
 
-      - name: 2. Configurar entorno Node.js
+      - name: 2. Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          cache: npm
           cache-dependency-path: ${{ env.BACKEND_DIR }}/package-lock.json
 
       - name: 3. Instalar dependencias del Backend
         working-directory: ${{ env.BACKEND_DIR }}
         run: npm ci
 
-      - name: 4. Verificar sintaxis del servidor Express (app.js)
+      - name: 4. Verificar sintaxis de Express
         working-directory: ${{ env.BACKEND_DIR }}
         run: node --check app.js
 
-      - name: 5. Validar script SQL de Base de Datos
+      - name: 5. Validar esquema SQL
         env:
-          MYSQL_PWD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+          MYSQL_PWD: ci_root_password
         run: |
           mysql -h 127.0.0.1 -P 3305 -u root < ./database/bd/schema.sql
 
-  # =========================================================================
-  # JOB 2: Integración Continua del Frontend (CI - Frontend Angular)
-  # =========================================================================
+  # JOB 2: Integración Continua del Frontend
   ci-frontend:
     name: Compilar y Probar Frontend (Angular 22 + Vitest)
     runs-on: ubuntu-latest
 
     steps:
-      - name: 1. Descargar código fuente (Checkout)
+      - name: 1. Descargar código fuente
         uses: actions/checkout@v4
 
-      - name: 2. Configurar entorno Node.js
+      - name: 2. Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          cache: npm
           cache-dependency-path: ${{ env.FRONTEND_DIR }}/package-lock.json
 
       - name: 3. Instalar dependencias del Frontend
         working-directory: ${{ env.FRONTEND_DIR }}
         run: npm ci
 
-      - name: 4. Ejecutar pruebas unitarias (Vitest)
+      - name: 4. Ejecutar pruebas unitarias
         working-directory: ${{ env.FRONTEND_DIR }}
         run: |
           if find src -type f \( -name "*.spec.ts" -o -name "*.test.ts" \) -print -quit | grep -q .; then
@@ -98,20 +92,18 @@ jobs:
             echo "No se encontraron pruebas unitarias. Se omite este paso."
           fi
 
-      - name: 5. Compilar aplicación Angular para Producción
+      - name: 5. Compilar Angular para producción
         working-directory: ${{ env.FRONTEND_DIR }}
         run: npm run build
 
-      - name: 6. Publicar artefacto de compilación (dist)
+      - name: 6. Publicar artefacto de compilación
         uses: actions/upload-artifact@v4
         with:
           name: frontend-matriculas-dist
           path: ${{ env.FRONTEND_DIR }}/dist/frontend-matriculas
           retention-days: 7
 
-  # =========================================================================
-  # JOB 3: Despliegue en Ambiente de Pruebas / QA (Staging)
-  # =========================================================================
+  # JOB 3: Despliegue Staging
   deploy-staging:
     name: Despliegue a Ambiente QA (Staging)
     runs-on: ubuntu-latest
@@ -122,20 +114,18 @@ jobs:
       url: https://qa-matriculas.utp.edu.pe
 
     steps:
-      - name: 1. Descargar artefacto compilado del Frontend
+      - name: 1. Descargar artefacto
         uses: actions/download-artifact@v4
         with:
           name: frontend-matriculas-dist
           path: ./dist
 
-      - name: 2. Desplegar versión en servidor de Staging (QA)
+      - name: 2. Verificar compilación de Staging
         run: |
-          echo "Desplegando compilación en el ambiente de pruebas (Staging)..."
+          echo "Verificando compilación para Staging..."
           ls -la ./dist
 
-  # =========================================================================
-  # JOB 4: Despliegue en Ambiente de Producción (Production)
-  # =========================================================================
+  # JOB 4: Despliegue Producción
   deploy-production:
     name: Despliegue a Ambiente de Producción
     runs-on: ubuntu-latest
@@ -146,19 +136,18 @@ jobs:
       url: https://matriculas.utp.edu.pe
 
     steps:
-      - name: 1. Descargar artefacto compilado del Frontend
+      - name: 1. Descargar artefacto
         uses: actions/download-artifact@v4
         with:
           name: frontend-matriculas-dist
           path: ./dist
 
-      - name: 2. Desplegar versión en servidor de Producción
+      - name: 2. Verificar compilación de Producción
         run: |
-          echo "Desplegando versión estable en el ambiente de Producción..."
+          echo "Verificando compilación para Producción..."
           ls -la ./dist
-  # =========================================================================
-  # JOB 5: Construcción y Publicación Automática de Imágenes en Docker Hub
-  # =========================================================================
+
+  # JOB 5: Construcción y publicación en Docker Hub
   docker-publish:
     name: Construir y Publicar Imágenes en Docker Hub
     runs-on: ubuntu-latest
@@ -166,7 +155,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
 
     steps:
-      - name: 1. Descargar código fuente (Checkout)
+      - name: 1. Descargar código fuente
         uses: actions/checkout@v4
 
       - name: 2. Iniciar sesión en Docker Hub
@@ -175,7 +164,7 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: 3. Construir y subir imagen del Backend
+      - name: 3. Construir y publicar Backend
         uses: docker/build-push-action@v6
         with:
           context: ./Backend
@@ -184,7 +173,7 @@ jobs:
             ${{ secrets.DOCKERHUB_USERNAME }}/matriculas-backend:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/matriculas-backend:${{ github.sha }}
 
-      - name: 4. Construir y subir imagen del Frontend
+      - name: 4. Construir y publicar Frontend
         uses: docker/build-push-action@v6
         with:
           context: ./Frontend/frontend-matriculas
