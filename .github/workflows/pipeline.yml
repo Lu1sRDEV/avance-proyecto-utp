@@ -67,8 +67,7 @@ jobs:
         env:
           PGPASSWORD: ci_postgres_password
         run: |
-          psql -h 127.0.0.1 -p 5433 -U postgres -d controlescolarbd -v ON_ERROR_STOP=1 -f ./Backend/database/bd/query.sql
-
+          psql -h 127.0.0.1 -p 5433 -U postgres -d controlescolarbd -v ON_ERROR_STOP=1 -f ./database/bd/query.sql
 
   # JOB 2: Integración Continua del Frontend
   ci-frontend:
