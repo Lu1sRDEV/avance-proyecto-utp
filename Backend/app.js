@@ -3,27 +3,29 @@ const mysql = require("mysql2");
 const cors = require("cors");
 
 const app = express();
-const PUERTO = 3000;
+const PUERTO = process.env.PORT || 3000;
 
 // Configuración de Middlewares
 app.use(cors());
 app.use(express.json()); // Permite recibir datos en formato JSON desde Angular
 
 // Configuración de la conexión a MySQL
-const conexion = mysql.createConnection({
-    host: "localhost",
-    port: "3305", // Cambia a "3305" si tu base de datos usa ese puerto
-    database: "controlescolarbd",
-    user: "root",
-    password: "Alumno26#"
+const conexion = mysql.createPool({
+    host: process.env.DB_HOST || "localhost",
+    port: process.env.DB_PORT || "3305",
+    database: process.env.DB_NAME || "controlescolarbd",
+    user: process.env.DB_USER || "root",
+    password: process.env.DB_PASSWORD || "Alumno26#",
+    waitForConnections: true,
+    connectionLimit: 10
 });
 
-// Conectar a la base de datos
-conexion.connect(error => {
+conexion.getConnection((error, conn) => {
     if (error) {
         console.error("❌ Error al conectar a la base de datos: " + error.message);
     } else {
         console.log("✅ Conexión exitosa a la base de datos 'controlescolarbd'");
+        conn.release();
     }
 });
 
@@ -33,12 +35,12 @@ conexion.connect(error => {
  */
 app.get("/alumnos", (req, res) => {
     const consulta = "SELECT * FROM alumnos  ";
-    
+
     conexion.query(consulta, (error, resultados) => {
         if (error) {
-            return res.status(500).json({ 
-                error: "Error al consultar los alumnos", 
-                detalles: error.message 
+            return res.status(500).json({
+                error: "Error al consultar los alumnos",
+                detalles: error.message
             });
         }
         res.json(resultados);
@@ -66,19 +68,19 @@ app.post("/alumnos/matricular", (req, res) => {
         if (error) {
             // Manejo del error en caso de DNI o Código duplicados (Error 1062 en MySQL)
             if (error.errno === 1062) {
-                return res.status(400).json({ 
-                    error: "El DNI o el Código de alumno ya se encuentra registrado." 
+                return res.status(400).json({
+                    error: "El DNI o el Código de alumno ya se encuentra registrado."
                 });
             }
-            return res.status(500).json({ 
-                error: "Error al matricular al alumno", 
-                detalles: error.message 
+            return res.status(500).json({
+                error: "Error al matricular al alumno",
+                detalles: error.message
             });
         }
-        
-        res.status(201).json({ 
-            mensaje: "Alumno matriculado correctamente", 
-            id_generado: resultado.insertId 
+
+        res.status(201).json({
+            mensaje: "Alumno matriculado correctamente",
+            id_generado: resultado.insertId
         });
     });
 });
