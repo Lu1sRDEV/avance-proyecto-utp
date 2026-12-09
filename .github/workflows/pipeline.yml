@@ -18,24 +18,26 @@ env:
   BACKEND_DIR: './Backend'
 
 jobs:
-  # JOB 1: Integración Continua del Backend
+  
+  # JOB 1: Integración Continua del Backend y PostgreSQL
   ci-backend:
-    name: Validar Backend (Node.js + Express + MySQL)
+    name: Validar Backend (Node.js + Express + PostgreSQL)
     runs-on: ubuntu-latest
 
     services:
-      mysql:
-        image: mysql:8.0
+      postgres:
+        image: postgres:16
         env:
-          MYSQL_ROOT_PASSWORD: ci_root_password
-          MYSQL_DATABASE: controlescolarbd
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_postgres_password
+          POSTGRES_DB: controlescolarbd
         ports:
-          - 3305:3306
+          - 5433:5432
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root -pci_root_password"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=5
+          --health-cmd "pg_isready -U postgres -d controlescolarbd"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
       - name: 1. Descargar código fuente
@@ -56,11 +58,17 @@ jobs:
         working-directory: ${{ env.BACKEND_DIR }}
         run: node --check app.js
 
-      - name: 5. Validar esquema SQL
-        env:
-          MYSQL_PWD: ci_root_password
+      - name: 5. Instalar cliente PostgreSQL
         run: |
-          mysql -h 127.0.0.1 -P 3305 -u root < ./database/bd/schema.sql
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: 6. Validar esquema PostgreSQL
+        env:
+          PGPASSWORD: ci_postgres_password
+        run: |
+          psql -h 127.0.0.1 -p 5433 -U postgres -d controlescolarbd -v ON_ERROR_STOP=1 -f ./Backend/database/bd/query.sql
+
 
   # JOB 2: Integración Continua del Frontend
   ci-frontend:
