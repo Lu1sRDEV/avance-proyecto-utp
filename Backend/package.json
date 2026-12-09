@@ -1,11 +1,13 @@
+
 {
   "name": "avance_de_proyecto",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Backend del Sistema de Matrículas UTP",
+  "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "node app.js"
+    "start": "node app.js",
+    "dev": "node app.js",
+    "test": "echo \"No hay pruebas configuradas\""
   },
   "keywords": [],
   "author": "",
