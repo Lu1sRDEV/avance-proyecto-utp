@@ -31,12 +31,12 @@ jobs:
       mysql:
         image: mysql:8.0
         env:
-          MYSQL_ROOT_PASSWORD: Alumno26#
+          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
           MYSQL_DATABASE: controlescolarbd
         ports:
           - 3305:3306
         options: >-
-          --health-cmd="mysqladmin ping -h localhost -u root -pAlumno26#"
+          --health-cmd="mysqladmin ping -h localhost -u root -p${{ secrets.MYSQL_ROOT_PASSWORD }}"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=5
@@ -61,8 +61,10 @@ jobs:
         run: node --check app.js
 
       - name: 5. Validar script SQL de Base de Datos
+        env:
+          MYSQL_PWD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
         run: |
-          mysql -h 127.0.0.1 -P 3305 -u root -p"Alumno26#" < ./database/schema.sql
+          mysql -h 127.0.0.1 -P 3305 -u root < ./database/bd/schema.sql
 
   # =========================================================================
   # JOB 2: Integración Continua del Frontend (CI - Frontend Angular)
