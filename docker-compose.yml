@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: matriculas-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_utp_password
+      POSTGRES_DB: controlescolarbd
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/bd/query.sql:/docker-entrypoint-initdb.d/01-query.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d controlescolarbd"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  backend:
+    build: ./Backend
+    image: luis1a/matriculas-backend:latest
+    container_name: matriculas-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://postgres:postgres_utp_password@postgres:5432/controlescolarbd
+      DB_SSL: "false"
+      JWT_SECRET: clave_secreta_matriculas_utp_docker_2026
+      JWT_EXPIRES_IN: 8h
+      CORS_ORIGINS: http://localhost:8080,http://localhost:4200
+    ports:
+      - "3000:3000"
+
+  frontend:
+    build: ./Frontend/frontend-matriculas
+    image: luis1a/matriculas-frontend:latest
+    container_name: matriculas-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  postgres_data:
