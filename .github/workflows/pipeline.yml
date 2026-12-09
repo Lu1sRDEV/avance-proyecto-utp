@@ -88,7 +88,13 @@ jobs:
 
       - name: 4. Ejecutar pruebas unitarias (Vitest)
         working-directory: ${{ env.FRONTEND_DIR }}
-        run: npx ng test --watch=false
+        run: |
+          if find src -type f \( -name "*.spec.ts" -o -name "*.test.ts" \) -print -quit | grep -q .; then
+            echo "Se encontraron pruebas. Ejecutando Vitest..."
+            npx ng test --watch=false
+          else
+            echo "No se encontraron pruebas unitarias. Se omite este paso."
+          fi
 
       - name: 5. Compilar aplicación Angular para Producción
         working-directory: ${{ env.FRONTEND_DIR }}
